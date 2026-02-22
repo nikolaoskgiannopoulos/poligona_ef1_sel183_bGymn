@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3.2 Κανονικά Πολύγωνα - Εφαρμογή 1</title>
+    <style>
+        :root {
+            --primary-blue: #1e40af;
+            --success-green: #15803d;
+            --error-red: #b91c1c;
+            --teacher-gold: #b45309;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            color: #1e293b;
+            margin: 0;
+            transition: font-size 0.3s ease;
+        }
+
+        body.teacher-mode {
+            background-color: #fffbeb;
+        }
+
+        body.presentation-mode {
+            font-size: 1.4rem;
+        }
+
+        header {
+            background: var(--primary-blue);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .role-switch {
+            display: flex;
+            gap: 10px;
+            background: rgba(255,255,255,0.2);
+            padding: 5px;
+            border-radius: 8px;
+        }
+
+        .role-btn {
+            padding: 5px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            background: transparent;
+            color: white;
+        }
+
+        .role-btn.active {
+            background: white;
+            color: var(--primary-blue);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            display: grid;
+            grid-template-columns: 1fr 450px;
+            gap: 20px;
+            padding: 0 20px;
+        }
+
+        @media (max-width: 950px) {
+            .container { grid-template-columns: 1fr; }
+        }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            background: #e2e8f0;
+            cursor: pointer;
+            font-weight: bold;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .tab-btn.active {
+            background: var(--card-bg);
+            border-bottom: 3px solid var(--primary-blue);
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        /* Visualization Styles */
+        #viz-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: sticky;
+            top: 20px;
+        }
+
+        svg {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+        }
+
+        .precision-on {
+            stroke-width: 4px;
+        }
+
+        /* Teaching Content */
+        .step {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-left: 4px solid #cbd5e1;
+            background: #f1f5f9;
+            border-radius: 0 8px 8px 0;
+            display: none;
+        }
+
+        .step.active { display: block; }
+        .step.completed { border-left-color: var(--success-green); }
+
+        .teacher-content {
+            display: none;
+            margin-top: 15px;
+            padding: 10px;
+            background: #fffbeb;
+            border: 1px dashed var(--teacher-gold);
+            color: var(--teacher-gold);
+            font-style: italic;
+        }
+
+        .teacher-mode .teacher-content { display: block; }
+
+        .alert-box {
+            background: #fef2f2;
+            border: 2px solid #fee2e2;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .feedback {
+            margin-top: 10px;
+            font-weight: bold;
+            min-height: 20px;
+        }
+
+        input[type="number"] {
+            width: 80px;
+            padding: 8px;
+            border: 2px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        button.check-btn {
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .conclusion {
+            background: #f0fdf4;
+            color: var(--success-green);
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <h2 style="margin:0">3.2 Κανονικά Πολύγωνα – Εφαρμογή 1</h2>
+    </div>
+    <div style="display:flex; align-items:center; gap:20px">
+        <label id="presentation-toggle" style="display:none; cursor:pointer">
+            <input type="checkbox" onchange="togglePresentation()"> Προβολή τάξης
+        </label>
+        <div class="role-switch">
+            <button id="student-role" class="role-btn active" onclick="setRole('student')">Μαθητής</button>
+            <button id="teacher-role" class="role-btn" onclick="setRole('teacher')">Καθηγητής</button>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <div id="content-area">
+        <div class="tabs">
+            <button id="tab-a" class="tab-btn active" onclick="switchTab('a')">(α) Κανονικό Δεκάγωνο</button>
+            <button id="tab-b" class="tab-btn" onclick="switchTab('b')">(β) Γωνία 162°</button>
+        </div>
+
+        <div class="card">
+            <div id="panel-a">
+                <h3>Υπολογισμός εσωτερικής γωνίας φ</h3>
+                <div class="step active" id="a-step-1">
+                    <p><b>Βήμα 1:</b> Πόσες πλευρές (ν) έχει ένα δεκάγωνο;</p>
+                    ν = <input type="number" id="input-a-n" placeholder=";"> 
+                    <button class="check-btn" onclick="checkA1()">Ορισμός</button>
+                    <div id="feedback-a1" class="feedback"></div>
+                    <div class="teacher-content">Script: "Παιδιά, η λέξη δεκάγωνο μας αποκαλύπτει αμέσως τον αριθμό των πλευρών."</div>
+                </div>
+
+                <div class="step" id="a-step-2">
+                    <p><b>Βήμα 2:</b> Ο κύκλος έχει 360°. Το κανονικό δεκάγωνο τον χωρίζει σε 10 ίσα κομμάτια. Πόση είναι η κεντρική γωνία ω;</p>
+                    ω = 360° / 10 = <input type="number" id="input-a-w" placeholder=";"> °
+                    <button class="check-btn" onclick="checkA2()">Έλεγχος</button>
+                    <div id="feedback-a2" class="feedback"></div>
+                    <div class="teacher-content">Tip: Δείξτε στο σχήμα πώς το ω προκύπτει από τη διαίρεση της πλήρους γωνίας.</div>
+                </div>
+
+                <div class="step" id="a-step-3">
+                    <p><b>Βήμα 3:</b> Βρες την εσωτερική γωνία φ χρησιμοποιώντας τη σχέση ω + φ = 180°.</p>
+                    φ = 180° - <input type="number" id="input-a-f-val" style="width:50px" disabled> = <input type="number" id="input-a-f" placeholder=";"> °
+                    <button class="check-btn" onclick="checkA3()">Έλεγχος</button>
+                    <div id="feedback-a3" class="feedback"></div>
+                </div>
+                <div id="conclusion-a" class="conclusion">Η γωνία του κανονικού δεκαγώνου είναι 144°.</div>
+            </div>
+
+            <div id="panel-b" style="display:none">
+                <h3>Ποιο πολύγωνο έχει εσωτερική γωνία φ = 162°;</h3>
+                <div class="step active" id="b-step-1">
+                    <p><b>Βήμα 1:</b> Αν η γωνία είναι φ = 162°, πόσο είναι η κεντρική γωνία ω;</p>
+                    ω = 180° - 162° = <input type="number" id="input-b-w" placeholder=";"> °
+                    <button class="check-btn" onclick="checkB1()">Έλεγχος</button>
+                    <div id="feedback-b1" class="feedback"></div>
+                </div>
+
+                <div class="step" id="b-step-2">
+                    <p><b>Βήμα 2:</b> Αφού ω = 360° / ν, τότε ν = 360° / ω. Βρες το ν:</p>
+                    ν = 360 / <input type="number" id="input-b-n-val" style="width:50px" disabled> = <input type="number" id="input-b-n" placeholder=";">
+                    <button class="check-btn" onclick="checkB2()">Έλεγχος</button>
+                    <div id="feedback-b2" class="feedback"></div>
+                </div>
+                <div id="conclusion-b" class="conclusion">Είναι κανονικό εικοσάγωνο (ν=20).</div>
+            </div>
+
+            <div class="alert-box">
+                <p><b>💡 ΠΡΟΣΟΧΗ:</b> Το 180° δεν είναι «προσκείμενη» στην ω. Είναι το άθροισμα γωνιών του ισοσκελούς τριγώνου ΟΑΒ (ω + φ/2 + φ/2 = 180°).</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="viz-container">
+        <div class="card" style="width:100%; text-align:center">
+            <svg id="main-svg" width="400" height="400" viewBox="0 0 400 400">
+                </svg>
+            <div style="margin-top:15px; display:flex; flex-wrap:wrap; gap:10px; justify-content:center">
+                <button class="check-btn" onclick="animateDrawing()">▶ Σχεδίαση βήμα-βήμα</button>
+                <button class="check-btn" id="prec-btn" style="background:#64748b" onclick="togglePrecision()">Ακρίβεια σχεδίασης: OFF</button>
+            </div>
+            <div style="margin-top:15px">
+                <label>Πλευρές (ν): <b id="n-label">10</b></label><br>
+                <input type="range" id="n-slider" min="3" max="30" value="10" oninput="updateFromSlider(this.value)">
+            </div>
+        </div>
+
+        <div class="teacher-content card" style="margin-top:20px; border-left:4px solid var(--teacher-gold)">
+            <h4>Οδηγίες Καθηγητή</h4>
+            <p>• Συνηθισμένο λάθος: Οι μαθητές γράφουν 162 = 360/ν.</p>
+            <p>• Υπενθυμίστε: Η εσωτερική γωνία φ είναι πάντα στο εσωτερικό του σχήματος.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // State management
+    let state = {
+        role: localStorage.getItem('role') || 'student',
+        tab: 'a',
+        n: 10,
+        precision: false,
+        drawStep: 5 // 0: None, 1: Circle/O, 2: Vertices, 3: Edges, 4: ω, 5: φ
+    };
+
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const cx = 200, cy = 200, r = 150;
+
+    function init() {
+        setRole(state.role);
+        draw();
+    }
+
+    function setRole(role) {
+        state.role = role;
+        localStorage.setItem('role', role);
+        document.body.className = role === 'teacher' ? 'teacher-mode' : '';
+        document.getElementById('student-role').className = `role-btn ${role === 'student' ? 'active' : ''}`;
+        document.getElementById('teacher-role').className = `role-btn ${role === 'teacher' ? 'active' : ''}`;
+        document.getElementById('presentation-toggle').style.display = role === 'teacher' ? 'block' : 'none';
+    }
+
+    function togglePresentation() {
+        document.body.classList.toggle('presentation-mode');
+    }
+
+    function switchTab(t) {
+        state.tab = t;
+        document.getElementById('tab-a').className = `tab-btn ${t === 'a' ? 'active' : ''}`;
+        document.getElementById('tab-b').className = `tab-btn ${t === 'b' ? 'active' : ''}`;
+        document.getElementById('panel-a').style.display = t === 'a' ? 'block' : 'none';
+        document.getElementById('panel-b').style.display = t === 'b' ? 'block' : 'none';
+        updateN(t === 'a' ? 10 : 20);
+    }
+
+    function updateN(val) {
+        state.n = parseInt(val);
+        document.getElementById('n-label').innerText = val;
+        document.getElementById('n-slider').value = val;
+        state.drawStep = 5;
+        draw();
+    }
+
+    function updateFromSlider(val) {
+        updateN(val);
+    }
+
+    function togglePrecision() {
+        state.precision = !state.precision;
+        document.getElementById('prec-btn').innerText = `Ακρίβεια σχεδίασης: ${state.precision ? 'ON' : 'OFF'}`;
+        document.getElementById('prec-btn').style.background = state.precision ? 'var(--success-green)' : '#64748b';
+        draw();
+    }
+
+    // Mathematical Drawing
+    function draw() {
+        const svg = document.getElementById('main-svg');
+        svg.innerHTML = '';
+        
+        const n = state.n;
+        const pts = [];
+        for(let i=0; i<n; i++) {
+            const angle = (i * 2 * Math.PI / n) - Math.PI/2;
+            pts.push({
+                x: cx + r * Math.cos(angle),
+                y: cy + r * Math.sin(angle)
+            });
+        }
+
+        // 1. Circle & O
+        if (state.drawStep >= 1) {
+            const circle = document.createElementNS(SVG_NS, "circle");
+            circle.setAttribute("cx", cx); circle.setAttribute("cy", cy); circle.setAttribute("r", r);
+            circle.setAttribute("fill", "none"); circle.setAttribute("stroke", "#e2e8f0");
+            svg.appendChild(circle);
+
+            const center = document.createElementNS(SVG_NS, "circle");
+            center.setAttribute("cx", cx); center.setAttribute("cy", cy); center.setAttribute("r", 4);
+            center.setAttribute("fill", "red");
+            svg.appendChild(center);
+
+            const labelO = document.createElementNS(SVG_NS, "text");
+            labelO.setAttribute("x", cx - 15); labelO.setAttribute("y", cy + 5);
+            labelO.textContent = "Ο"; labelO.setAttribute("font-weight", "bold");
+            svg.appendChild(labelO);
+        }
+
+        // 2. Vertices
+        if (state.drawStep >= 2) {
+            pts.forEach((p, i) => {
+                const dot = document.createElementNS(SVG_NS, "circle");
+                dot.setAttribute("cx", p.x); dot.setAttribute("cy", p.y); 
+                dot.setAttribute("r", state.precision ? 6 : 4);
+                dot.setAttribute("fill", "#1e293b");
+                svg.appendChild(dot);
+
+                if (i === 0 || i === 1) {
+                    const label = document.createElementNS(SVG_NS, "text");
+                    label.setAttribute("x", p.x + (i===0 ? -20 : 10));
+                    label.setAttribute("y", p.y + (i===0 ? -10 : 0));
+                    label.textContent = i === 0 ? "Α" : "Β";
+                    label.setAttribute("font-weight", "bold");
+                    svg.appendChild(label);
+                }
+            });
+        }
+
+        // 3. Edges
+        if (state.drawStep >= 3) {
+            const poly = document.createElementNS(SVG_NS, "polygon");
+            const pointsStr = pts.map(p => `${p.x},${p.y}`).join(' ');
+            poly.setAttribute("points", pointsStr);
+            poly.setAttribute("fill", "rgba(30, 64, 175, 0.1)");
+            poly.setAttribute("stroke", varColor('--primary-blue'));
+            poly.setAttribute("stroke-width", state.precision ? 4 : 2);
+            svg.appendChild(poly);
+        }
+
+        // 4. Central Angle ω
+        if (state.drawStep >= 4) {
+            const l1 = drawLine(cx, cy, pts[0].x, pts[0].y, "#94a3b8", true);
+            const l2 = drawLine(cx, cy, pts[1].x, pts[1].y, "#94a3b8", true);
+            svg.appendChild(l1); svg.appendChild(l2);
+
+            const arc = drawArc(cx, cy, 40, -Math.PI/2, (-Math.PI/2) + (2*Math.PI/n), "orange");
+            svg.appendChild(arc);
+            const txt = drawText(cx + 5, cy - 50, "ω", "orange");
+            svg.appendChild(txt);
+        }
+
+        // 5. Interior Angle φ
+        if (state.drawStep >= 5) {
+            // Arc at vertex A (pts[0])
+            const pA = pts[0];
+            const pB = pts[1];
+            const pLast = pts[n-1];
+            
+            // Calculating angles for the interior arc
+            const ang1 = Math.atan2(pB.y - pA.y, pB.x - pA.x);
+            const ang2 = Math.atan2(pLast.y - pA.y, pLast.x - pA.x);
+            
+            const arc = drawArc(pA.x, pA.y, 30, ang1, ang2, "var(--success-green)");
+            svg.appendChild(arc);
+            const txt = drawText(pA.x - 10, pA.y + 50, "φ", "var(--success-green)");
+            svg.appendChild(txt);
+        }
+    }
+
+    // Helper drawing functions
+    function drawLine(x1, y1, x2, y2, color, dashed) {
+        const l = document.createElementNS(SVG_NS, "line");
+        l.setAttribute("x1", x1); l.setAttribute("y1", y1);
+        l.setAttribute("x2", x2); l.setAttribute("y2", y2);
+        l.setAttribute("stroke", color);
+        if(dashed) l.setAttribute("stroke-dasharray", "4");
+        return l;
+    }
+
+    function drawArc(x, y, radius, startAng, endAng, color) {
+        const x1 = x + radius * Math.cos(startAng);
+        const y1 = y + radius * Math.sin(startAng);
+        const x2 = x + radius * Math.cos(endAng);
+        const y2 = y + radius * Math.sin(endAng);
+        const path = document.createElementNS(SVG_NS, "path");
+        path.setAttribute("d", `M ${x1} ${y1} A ${radius} ${radius} 0 0 1 ${x2} ${y2}`);
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke", color);
+        path.setAttribute("stroke-width", "3");
+        return path;
+    }
+
+    function drawText(x, y, str, color) {
+        const t = document.createElementNS(SVG_NS, "text");
+        t.setAttribute("x", x); t.setAttribute("y", y);
+        t.setAttribute("fill", color); t.setAttribute("font-weight", "bold");
+        t.textContent = str;
+        return t;
+    }
+
+    function varColor(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function animateDrawing() {
+        state.drawStep = 0;
+        const timer = setInterval(() => {
+            state.drawStep++;
+            draw();
+            if(state.drawStep >= 5) clearInterval(timer);
+        }, 800);
+    }
+
+    // Validation Logic
+    function checkA1() {
+        const val = document.getElementById('input-a-n').value;
+        const f = document.getElementById('feedback-a1');
+        if (val == 10) {
+            f.innerHTML = "✅ Σωστά! ν = 10"; f.className = "feedback success-green";
+            document.getElementById('a-step-2').classList.add('active');
+            updateN(10);
+        } else {
+            f.innerHTML = "❌ Το δεκάγωνο έχει 10 πλευρές. Ξαναπροσπάθησε."; f.className = "feedback error-red";
+        }
+    }
+
+    function checkA2() {
+        const val = document.getElementById('input-a-w').value;
+        const f = document.getElementById('feedback-a2');
+        if (val == 36) {
+            f.innerHTML = "✅ Σωστά! 360 / 10 = 36°"; f.className = "feedback success-green";
+            document.getElementById('a-step-3').classList.add('active');
+            document.getElementById('input-a-f-val').value = 36;
+        } else if (val == 144) {
+            f.innerHTML = "❌ Αυτή είναι η εσωτερική γωνία φ. Εμείς ψάχνουμε την κεντρική ω = 360/ν."; f.className = "feedback error-red";
+        } else {
+            f.innerHTML = "❌ Κάνε τη διαίρεση 360 διά 10."; f.className = "feedback error-red";
+        }
+    }
+
+    function checkA3() {
+        const val = document.getElementById('input-a-f').value;
+        const f = document.getElementById('feedback-a3');
+        if (val == 144) {
+            f.innerHTML = "✅ Μπράβο!"; f.className = "feedback success-green";
+            document.getElementById('conclusion-a').style.display = 'block';
+        } else {
+            f.innerHTML = "❌ Η φ δεν είναι ίση με την ω. Είναι φ = 180° - ω."; f.className = "feedback error-red";
+        }
+    }
+
+    function checkB1() {
+        const val = document.getElementById('input-b-w').value;
+        const f = document.getElementById('feedback-b1');
+        if (val == 18) {
+            f.innerHTML = "✅ Σωστά! ω = 18°"; f.className = "feedback success-green";
+            document.getElementById('b-step-2').classList.add('active');
+            document.getElementById('input-b-n-val').value = 18;
+            updateN(20);
+        } else {
+            f.innerHTML = "❌ Υπολόγισε 180 μείον 162."; f.className = "feedback error-red";
+        }
+    }
+
+    function checkB2() {
+        const val = document.getElementById('input-b-n').value;
+        const f = document.getElementById('feedback-b2');
+        if (val == 20) {
+            f.innerHTML = "✅ Εξαιρετικά!"; f.className = "feedback success-green";
+            document.getElementById('conclusion-b').style.display = 'block';
+        } else if (val == 162) {
+            f.innerHTML = "❌ Το 360°/ν δίνει ω, όχι φ. Χρησιμοποίησε το ω = 18."; f.className = "feedback error-red";
+        } else {
+            f.innerHTML = "❌ Κάνε τη διαίρεση 360 / 18."; f.className = "feedback error-red";
+        }
+    }
+
+    init();
+</script>
+
+</body>
+</html>
